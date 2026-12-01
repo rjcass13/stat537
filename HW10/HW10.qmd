@@ -1,0 +1,93 @@
+---
+title: "Homework 10"
+author: "RJ Cass"
+format: pdf
+---
+
+```{r init}
+suppressPackageStartupMessages(library('nlme'))
+suppressPackageStartupMessages(library('knitr'))
+
+dt <- read.table('salt.dat', header = TRUE)
+```
+
+# 1
+
+```{r q1}
+mod1 <- gls(logt ~ salt, data=dt)
+q1_coefs <- summary(mod1)$tTable
+kable(q1_coefs)
+```
+
+# 2
+
+```{r q2, warning = FALSE}
+mod_exp <- gls(
+  logt ~ salt,
+  data = dt,
+  correlation = corExp(form = ~ easting + northing, nugget = FALSE)
+)
+mod_gaus <- gls(
+  logt ~ salt,
+  data = dt,
+  correlation = corGaus(form = ~ easting + northing, nugget = FALSE)
+)
+init_range <- median(dist(dt[, c("easting", "northing")]))
+mod_lin <- gls(
+  logt ~ salt,
+  data = dt,
+  correlation = corLin(value = init_range, form = ~ easting + northing, nugget = FALSE),
+  control = glsControl(opt = "optim", optimMethod = "L-BFGS-B")
+)
+mod_ratio <- gls(
+  logt ~ salt,
+  data = dt,
+  correlation = corRatio(form = ~ easting + northing, nugget = FALSE)
+)
+mod_spher <- gls(
+  logt ~ salt,
+  data = dt,
+  correlation = corSpher(form = ~ easting + northing, nugget = FALSE)
+)
+
+mod_list <- c('No Spatial', 'Exponential', 'Gaussian', 'Linear', 'Ratio', 'Spherical')
+AIC_list <- c(AIC(mod1), AIC(mod_exp), AIC(mod_gaus), AIC(mod_lin), AIC(mod_ratio), AIC(mod_spher))
+BIC_list <- c(BIC(mod1), BIC(mod_exp), BIC(mod_gaus), BIC(mod_lin), BIC(mod_ratio), BIC(mod_spher))
+
+mod_comps <- data.frame(Models = mod_list, AIC = AIC_list, BIC = BIC_list)
+kable(mod_comps)
+```
+
+Comparing the AIC and BIC of all models, the Linear technically has the lowest. However, I would still pixk the exponential because I think Exponential makes more sense for spatial correlations, and the linear had trouble fitting. 
+
+# 3
+
+Nugget Value: 
+
+```{r q3}
+mod3 <- gls(
+  logt ~ salt,
+  data = dt,
+  correlation = corExp(form = ~ easting + northing, nugget = TRUE)
+)
+intervals(mod3)$corStruct
+```
+
+Significance test for Nugget: 
+
+```{r q3_2}
+anova(mod3, mod_exp)
+```
+
+With a p-value of .4031 we conclude that no, the nugget is not significant. 
+
+# 4
+
+```{r q4}
+q4_coefs <- summary(mod_exp)$tTable
+kable(q4_coefs)
+```
+
+# 5
+
+The intercept values are very similar, but the 'salt' coefficient estimates differ by several standard errors so they do seem decently different, yes. 

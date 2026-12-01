@@ -1,3 +1,4 @@
+source('default.knots.sf')
 fossil <- read.table('fossil.dat',header=T)
 fossilS <- fossil[order(fossil$age),]
 y <- fossilS$strontium.ratio*1000
@@ -26,7 +27,7 @@ smoothFossilCode <- nimbleCode({
       u21*Z[i,21] + u22*Z[i,22] + u23*Z[i,23] +
       u24*Z[i,24] + u25*Z[i,25]
   }
-  b0 ~ dnorm(704,sd=.5)
+  b0 ~ dnorm(707.4,sd=.5)
   b1 ~ dnorm(.04,sd=.01)
   u1 ~ dnorm(0,var=s2u)
   u2 ~ dnorm(0,var=s2u)

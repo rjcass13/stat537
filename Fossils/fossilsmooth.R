@@ -1,4 +1,4 @@
-
+source('default.knots.sf')
 fossil <- read.table('fossil.dat',header=T)
 fossilS <- fossil[order(fossil$age),]
 age <- fossilS$age
@@ -26,6 +26,8 @@ yhat <- fitted(fit.ex)
 plot(fossilSG$age,fossilSG$strontium.ratio)
 lines(fossilSG$age,yhat)
 fit.fossil <- lme(strontium.ratio~age,data=fossilSG,random=pdIdent(~-1+Z))
+AIC(fit.fossil)
+summary(fit.fossil)
 beta <- fit.fossil$coef$fixed
 beta
 uhat <- unlist(fit.fossil$coef$random)
